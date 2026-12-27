@@ -113,6 +113,15 @@ export class NoteBridge {
     if (!note) {
       return;
     }
+    // component-relay sends the pending note when the app switches to another,
+    // but keeps it queued, to go out again with the next save.
+    const queue = this.relay as unknown as {
+      pendingSaveTimeout?: unknown;
+      pendingSaveItems?: unknown[];
+    };
+    if (!queue.pendingSaveTimeout) {
+      queue.pendingSaveItems = [];
+    }
     this.lastSaved = text;
     this.echoGuard.recordSave(text);
     const apply = () => {
