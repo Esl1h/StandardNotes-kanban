@@ -225,10 +225,10 @@ export const parseMarkdown = (markdown: string): EditorInterface => {
       if (listMatch[2].toLowerCase() === 'comments') {
         scope = Scope.Comments;
         commentsIndent = listMatch[1].length;
-        card.comments = [];
+        card.comments ??= [];
       } else {
         scope = Scope.Checklist;
-        card.checklist = [];
+        card.checklist ??= [];
       }
     } else if (itemMatch) {
       if (cardIndex < 0) {
