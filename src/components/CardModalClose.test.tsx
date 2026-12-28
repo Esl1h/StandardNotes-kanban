@@ -123,3 +123,15 @@ test('closing sends the edited field alone when another device changed the rest'
 
   expect(onCardUpdate).toHaveBeenCalledWith('laneA', 'c1', { description: 'mine' });
 });
+
+test.each(['', 'x'])('pasting labels over %j adds each of them', (typed) => {
+  const { onCardUpdate, dialog } = setup();
+  const input = within(dialog).getByLabelText('Add label');
+
+  fireEvent.change(input, { target: { value: typed } });
+  fireEvent.change(input, { target: { value: 'a, b' } });
+
+  expect(input).toHaveValue('');
+  close(dialog);
+  expect(onCardUpdate).toHaveBeenCalledWith('laneA', 'c1', { label: 'work, a, b' });
+});

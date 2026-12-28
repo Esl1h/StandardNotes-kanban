@@ -202,11 +202,11 @@ const LabelInput = ({
   const [colorTarget, setColorTarget] = useState<string | null>(null);
   const chips = labelChips(value, labelColors);
 
-  const addDraft = () => {
-    if (!draft.split(',').some((name) => name.trim())) {
+  const addDraft = (text: string) => {
+    if (!text.split(',').some((name) => name.trim())) {
       return;
     }
-    onChange(addLabelNames(value, draft, labelColors));
+    onChange(addLabelNames(value, text, labelColors));
     setDraft('');
   };
 
@@ -275,12 +275,12 @@ const LabelInput = ({
             setDraft(e.target.value);
             // A comma commits what is typed, so pasting "a, b" works.
             if (e.target.value.includes(',')) {
-              addDraft();
+              addDraft(e.target.value);
             }
           }}
           onKeyDown={(e) => {
             if (e.key === 'Enter') {
-              addDraft();
+              addDraft(draft);
               e.preventDefault();
             }
             if (e.key === 'Backspace' && !draft && chips.length > 0) {
