@@ -57,8 +57,6 @@ const LaneTitle = ({ lane, onRename }: { lane: KanbanLane; onRename: (title: str
     const trimmed = value.trim();
     if (trimmed && trimmed !== lane.title) {
       onRename(trimmed);
-    } else {
-      setValue(lane.title);
     }
     setEditing(false);
   };
@@ -67,7 +65,10 @@ const LaneTitle = ({ lane, onRename }: { lane: KanbanLane; onRename: (title: str
       <button
         type="button"
         className="kbn-lane-title"
-        onClick={() => setEditing(true)}
+        onClick={() => {
+          setValue(lane.title);
+          setEditing(true);
+        }}
         title="Rename lane"
       >
         {lane.title}
@@ -86,7 +87,6 @@ const LaneTitle = ({ lane, onRename }: { lane: KanbanLane; onRename: (title: str
           commit();
         }
         if (e.key === 'Escape') {
-          setValue(lane.title);
           setEditing(false);
         }
       }}

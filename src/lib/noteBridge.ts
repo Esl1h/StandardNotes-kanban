@@ -118,9 +118,17 @@ export class NoteBridge {
     const queue = this.relay as unknown as {
       pendingSaveTimeout?: unknown;
       pendingSaveItems?: unknown[];
+      sentMessages?: Array<{ action: string; data?: unknown }>;
     };
     if (!queue.pendingSaveTimeout) {
       queue.pendingSaveItems = [];
+    }
+    // It also keeps every message it sent, to match the replies, which need
+    // only the id and the callback; each save holds the whole note.
+    for (const message of queue.sentMessages ?? []) {
+      if (message.action === 'save-items') {
+        message.data = {};
+      }
     }
     this.lastSaved = text;
     this.echoGuard.recordSave(text);

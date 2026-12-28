@@ -168,3 +168,13 @@ test('keeps an id-like marker typed into a title', () => {
 
   expect(reparsed.boardData).toEqual(boardData);
 });
+
+test('writes no Labels line when no color can be written', () => {
+  const text = convertStateToMarkdown({
+    boardData: { lanes: [{ title: 'Lane', cards: [] }] },
+    parsingErrors: [],
+    labelColors: { 'a=b': 'red' },
+  });
+
+  expect(text).not.toContain('Labels:');
+});

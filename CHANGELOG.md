@@ -4,6 +4,21 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.11.4] - 2026-12-28
+
+### Fixed
+
+- Keep the items of a repeated list
+- Closing a card keeps remote edits
+- Add every label of a pasted list
+- Never write an empty Labels line
+- Say whether the board was copied
+- Rename a lane from its current title
+
+### Performance
+
+- Drop the note copy kept by each save
+
 ## [1.11.3] - 2026-12-27
 
 ### Fixed

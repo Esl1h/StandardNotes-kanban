@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { IconDownload } from '@tabler/icons-react';
 import { KanbanBoard } from '../../types/kanban';
+import { COPY_FEEDBACK_MS, copyText } from '../lib/clipboard';
 import { toCsv, toJson } from '../lib/exportBoard';
 import { QuadrantNames } from '../lib/quadrants';
 
@@ -8,11 +9,6 @@ interface ExportMenuProps {
   board: KanbanBoard;
   quadrantNames: QuadrantNames;
 }
-
-const copy = (text: string) => {
-  // Not every host lets the plugin write to the clipboard.
-  void Promise.resolve(navigator.clipboard?.writeText(text)).catch(() => {});
-};
 
 const download = (text: string, fileName: string, type: string) => {
   const url = URL.createObjectURL(new Blob([text], { type }));
@@ -32,6 +28,17 @@ const download = (text: string, fileName: string, type: string) => {
 export const ExportMenu = ({ board, quadrantNames }: ExportMenuProps) => {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement | null>(null);
+  // The outcome of the last copy, shown for a moment.
+  const [copied, setCopied] = useState<{ ok: boolean } | null>(null);
+  const copy = async (text: string) => setCopied({ ok: await copyText(text) });
+
+  useEffect(() => {
+    if (!copied) {
+      return;
+    }
+    const timer = setTimeout(() => setCopied(null), COPY_FEEDBACK_MS);
+    return () => clearTimeout(timer);
+  }, [copied]);
 
   useEffect(() => {
     if (!open) {
@@ -56,8 +63,8 @@ export const ExportMenu = ({ board, quadrantNames }: ExportMenuProps) => {
   }, [open]);
 
   const items: Array<[string, () => void]> = [
-    ['Copy JSON', () => copy(toJson(board))],
-    ['Copy CSV', () => copy(toCsv(board, quadrantNames))],
+    ['Copy JSON', () => void copy(toJson(board))],
+    ['Copy CSV', () => void copy(toCsv(board, quadrantNames))],
     ['Download JSON', () => download(toJson(board), 'kanban-board.json', 'application/json')],
     ['Download CSV', () => download(toCsv(board, quadrantNames), 'kanban-board.csv', 'text/csv')],
   ];
@@ -91,6 +98,11 @@ export const ExportMenu = ({ board, quadrantNames }: ExportMenuProps) => {
               {name}
             </button>
           ))}
+        </div>
+      )}
+      {copied && (
+        <div className="kbn-toast" role="status">
+          {copied.ok ? 'Copied' : 'Copy failed'}
         </div>
       )}
     </div>

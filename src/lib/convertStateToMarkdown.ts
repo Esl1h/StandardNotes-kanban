@@ -15,8 +15,9 @@ export const convertStateToMarkdown = (state: EditorInterface): string => {
   // Board-level settings go before the first lane as "Key: value" lines;
   // defaults are implied, so only set values are written.
   const headers: string[] = [];
-  if (labelColors && Object.keys(labelColors).length > 0) {
-    headers.push(`Labels: ${formatLabelColors(labelColors)}`);
+  const colors = formatLabelColors(labelColors ?? {});
+  if (colors) {
+    headers.push(`Labels: ${colors}`);
   }
   // Default names are implied, so only renamed quadrants are written.
   const renamed =

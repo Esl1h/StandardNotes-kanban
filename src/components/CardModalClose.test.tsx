@@ -90,3 +90,67 @@ test('the modal stays closed when its card disappears and comes back', () => {
 
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 });
+
+test('closing an untouched card keeps what another device changed meanwhile', () => {
+  const { onCardUpdate, dialog, rerender } = setup();
+  const remote = board();
+  Object.assign(remote.lanes[0].cards[0], {
+    title: 'Remote title',
+    description: 'remote',
+    due: '2030-01-01',
+    label: 'remote',
+    quadrant: 'do',
+    checklist: [],
+    comments: ['first', 'remote'],
+  });
+
+  rerender(remote);
+  close(dialog);
+
+  expect(onCardUpdate).not.toHaveBeenCalled();
+});
+
+test('closing sends the edited field alone when another device changed the rest', () => {
+  const { onCardUpdate, dialog, rerender } = setup();
+  const remote = board();
+  Object.assign(remote.lanes[0].cards[0], { title: 'Remote title', label: 'remote' });
+
+  rerender(remote);
+  fireEvent.change(within(dialog).getByPlaceholderText('Description'), {
+    target: { value: 'mine' },
+  });
+  close(dialog);
+
+  expect(onCardUpdate).toHaveBeenCalledWith('laneA', 'c1', { description: 'mine' });
+});
+
+test.each(['', 'x'])('pasting labels over %j adds each of them', (typed) => {
+  const { onCardUpdate, dialog } = setup();
+  const input = within(dialog).getByLabelText('Add label');
+
+  fireEvent.change(input, { target: { value: typed } });
+  fireEvent.change(input, { target: { value: 'a, b' } });
+
+  expect(input).toHaveValue('');
+  close(dialog);
+  expect(onCardUpdate).toHaveBeenCalledWith('laneA', 'c1', { label: 'work, a, b' });
+});
+
+test('a label whose color cannot be saved offers none', () => {
+  const data = board();
+  data.lanes[0].cards[0].label = 'work, a=b';
+  render(
+    <ModalProvider>
+      <EditorInternal
+        boardData={data}
+        handleDataChange={vi.fn()}
+        onCardUpdate={vi.fn()}
+        onLabelColorsChange={vi.fn()}
+      />
+    </ModalProvider>
+  );
+  fireEvent.click(screen.getByText('Write docs').closest('.kbn-card')!);
+
+  expect(screen.getByLabelText('Set color of work')).toBeInTheDocument();
+  expect(screen.queryByLabelText('Set color of a=b')).toBeNull();
+});

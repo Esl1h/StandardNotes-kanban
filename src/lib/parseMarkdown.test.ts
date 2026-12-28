@@ -518,3 +518,26 @@ test('accepts an empty comment line', () => {
   expect(parsingErrors).toEqual([]);
   expect(boardData.lanes[0].cards[0].comments).toEqual(['one', '', 'two']);
 });
+
+test('a repeated comments or checklist header adds to the first list', () => {
+  const { boardData, parsingErrors } = parseMarkdown(`# Lane
+* Card
+  * Comments:
+    * one
+    * two
+  * Checklist:
+    [ ] a
+  * Comments:
+    * three
+  * Checklist:
+    [x] b`);
+
+  expect(parsingErrors).toEqual([]);
+  expect(boardData.lanes[0].cards[0]).toMatchObject({
+    comments: ['one', 'two', 'three'],
+    checklist: [
+      { done: false, text: 'a' },
+      { done: true, text: 'b' },
+    ],
+  });
+});

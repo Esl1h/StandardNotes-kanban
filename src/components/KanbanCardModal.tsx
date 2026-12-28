@@ -202,11 +202,11 @@ const LabelInput = ({
   const [colorTarget, setColorTarget] = useState<string | null>(null);
   const chips = labelChips(value, labelColors);
 
-  const addDraft = () => {
-    if (!draft.split(',').some((name) => name.trim())) {
+  const addDraft = (text: string) => {
+    if (!text.split(',').some((name) => name.trim())) {
       return;
     }
-    onChange(addLabelNames(value, draft, labelColors));
+    onChange(addLabelNames(value, text, labelColors));
     setDraft('');
   };
 
@@ -239,7 +239,8 @@ const LabelInput = ({
             <span className="kbn-card-chip" style={chipStyle(chip.color)}>
               {chip.name}
             </span>
-            {onLabelColorsChange && (
+            {/* The Labels: line of the note has no way to write such a name. */}
+            {onLabelColorsChange && !chip.name.includes('=') && (
               <button
                 type="button"
                 className={`kbn-chip-dot${chip.color ? ' kbn-chip-dot-set' : ''}`}
@@ -275,12 +276,12 @@ const LabelInput = ({
             setDraft(e.target.value);
             // A comma commits what is typed, so pasting "a, b" works.
             if (e.target.value.includes(',')) {
-              addDraft();
+              addDraft(e.target.value);
             }
           }}
           onKeyDown={(e) => {
             if (e.key === 'Enter') {
-              addDraft();
+              addDraft(draft);
               e.preventDefault();
             }
             if (e.key === 'Backspace' && !draft && chips.length > 0) {
@@ -359,15 +360,18 @@ export const KanbanCardModal = ({
   onLabelColorsChange,
   onMove,
 }: KanbanCardModalProps) => {
-  const { title, description, label, due, checklist, comments } = card;
+  const { label, due } = card;
+  // The card as it was opened, which the fields below were filled from: one
+  // another device changed meanwhile is not an edit made here.
+  const [opened] = useState(card);
   const [newComment, setNewComment] = useState('');
-  const [updatedComments, setUpdatedComments] = useState(comments || []);
-  const [updatedChecklist, setUpdatedChecklist] = useState(checklist || []);
-  const [updatedTitle, setUpdatedTitle] = useState(title);
-  const [updatedDescription, setUpdatedDescription] = useState(description || '');
-  const [updatedDue, setUpdatedDue] = useState(due || '');
-  const [updatedLabel, setUpdatedLabel] = useState(label || '');
-  const [updatedQuadrant, setUpdatedQuadrant] = useState(card.quadrant ?? '');
+  const [updatedComments, setUpdatedComments] = useState(opened.comments || []);
+  const [updatedChecklist, setUpdatedChecklist] = useState(opened.checklist || []);
+  const [updatedTitle, setUpdatedTitle] = useState(opened.title);
+  const [updatedDescription, setUpdatedDescription] = useState(opened.description || '');
+  const [updatedDue, setUpdatedDue] = useState(opened.due || '');
+  const [updatedLabel, setUpdatedLabel] = useState(opened.label || '');
+  const [updatedQuadrant, setUpdatedQuadrant] = useState(opened.quadrant ?? '');
   const [newChecklistItem, setNewChecklistItem] = useState('');
   const [labelDraft, setLabelDraft] = useState('');
   const addComment = () => {
@@ -394,23 +398,23 @@ export const KanbanCardModal = ({
     const patch: Partial<KanbanCard> = {};
     // A card with no text would be unreadable on the board; an emptied
     // title keeps the previous one.
-    const finalTitle = updatedTitle.trim() || title;
-    if (finalTitle !== title) {
+    const finalTitle = updatedTitle.trim() || opened.title;
+    if (finalTitle !== opened.title) {
       patch.title = finalTitle;
     }
-    if (updatedDescription !== (description || '')) {
+    if (updatedDescription !== (opened.description || '')) {
       patch.description = updatedDescription;
     }
-    if (updatedDue !== (due || '')) {
+    if (updatedDue !== (opened.due || '')) {
       patch.due = updatedDue;
     }
-    if (finalLabel !== (label || '')) {
+    if (finalLabel !== (opened.label || '')) {
       patch.label = finalLabel;
     }
-    if (toQuadrant(updatedQuadrant) !== card.quadrant) {
+    if (toQuadrant(updatedQuadrant) !== opened.quadrant) {
       patch.quadrant = toQuadrant(updatedQuadrant);
     }
-    const oldChecklist = checklist || [];
+    const oldChecklist = opened.checklist || [];
     if (
       finalChecklist.length !== oldChecklist.length ||
       finalChecklist.some(
@@ -419,7 +423,7 @@ export const KanbanCardModal = ({
     ) {
       patch.checklist = finalChecklist;
     }
-    if (!sameList(finalComments, comments || [])) {
+    if (!sameList(finalComments, opened.comments || [])) {
       patch.comments = finalComments;
     }
     if (Object.keys(patch).length > 0) {
