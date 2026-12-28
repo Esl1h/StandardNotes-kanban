@@ -94,3 +94,20 @@ test('Escape and a click elsewhere close the menu', () => {
   fireEvent.mouseDown(document.body);
   expect(screen.queryByRole('menuitem')).not.toBeInTheDocument();
 });
+
+test.each([
+  [true, 'Copied'],
+  [false, 'Copy failed'],
+])('says how the copy went when the host refuses the clipboard (fallback %s)', async (ok, text) => {
+  const writeText = vi.fn().mockRejectedValue(new Error('denied'));
+  Object.assign(navigator, { clipboard: { writeText } });
+  const execCommand = vi.fn(() => ok);
+  Object.defineProperty(document, 'execCommand', { value: execCommand, configurable: true });
+  renderMenu();
+  openMenu();
+
+  fireEvent.click(screen.getByRole('menuitem', { name: 'Copy JSON' }));
+
+  expect(await screen.findByRole('status')).toHaveTextContent(text);
+  expect(execCommand).toHaveBeenCalledWith('copy');
+});
