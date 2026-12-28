@@ -131,3 +131,26 @@ test('a done lane shows its mark and is not offered to complete into', () => {
   openMenu('Shipped');
   expect(items()).toEqual(['Unmark as done', 'Delete lane']);
 });
+
+test('renaming a lane starts from its title on screen, also after an undo', () => {
+  const ui = (title: string) => (
+    <ModalProvider>
+      <EditorInternal
+        boardData={{ lanes: [{ id: 'laneA', title, cards: [] }] }}
+        handleDataChange={vi.fn()}
+        onCardUpdate={vi.fn()}
+      />
+    </ModalProvider>
+  );
+  const { rerender } = render(ui('Todo'));
+  const open = () => fireEvent.click(screen.getByTitle('Rename lane'));
+  open();
+  fireEvent.change(screen.getByDisplayValue('Todo'), { target: { value: 'B' } });
+  fireEvent.blur(screen.getByDisplayValue('B'));
+  rerender(ui('B'));
+  rerender(ui('Todo'));
+
+  open();
+
+  expect(screen.getByDisplayValue('Todo')).toBeInTheDocument();
+});
