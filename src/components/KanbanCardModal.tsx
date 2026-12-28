@@ -239,7 +239,8 @@ const LabelInput = ({
             <span className="kbn-card-chip" style={chipStyle(chip.color)}>
               {chip.name}
             </span>
-            {onLabelColorsChange && (
+            {/* The Labels: line of the note has no way to write such a name. */}
+            {onLabelColorsChange && !chip.name.includes('=') && (
               <button
                 type="button"
                 className={`kbn-chip-dot${chip.color ? ' kbn-chip-dot-set' : ''}`}

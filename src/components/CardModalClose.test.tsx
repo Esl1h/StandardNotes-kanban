@@ -135,3 +135,22 @@ test.each(['', 'x'])('pasting labels over %j adds each of them', (typed) => {
   close(dialog);
   expect(onCardUpdate).toHaveBeenCalledWith('laneA', 'c1', { label: 'work, a, b' });
 });
+
+test('a label whose color cannot be saved offers none', () => {
+  const data = board();
+  data.lanes[0].cards[0].label = 'work, a=b';
+  render(
+    <ModalProvider>
+      <EditorInternal
+        boardData={data}
+        handleDataChange={vi.fn()}
+        onCardUpdate={vi.fn()}
+        onLabelColorsChange={vi.fn()}
+      />
+    </ModalProvider>
+  );
+  fireEvent.click(screen.getByText('Write docs').closest('.kbn-card')!);
+
+  expect(screen.getByLabelText('Set color of work')).toBeInTheDocument();
+  expect(screen.queryByLabelText('Set color of a=b')).toBeNull();
+});
