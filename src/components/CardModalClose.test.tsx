@@ -90,3 +90,36 @@ test('the modal stays closed when its card disappears and comes back', () => {
 
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 });
+
+test('closing an untouched card keeps what another device changed meanwhile', () => {
+  const { onCardUpdate, dialog, rerender } = setup();
+  const remote = board();
+  Object.assign(remote.lanes[0].cards[0], {
+    title: 'Remote title',
+    description: 'remote',
+    due: '2030-01-01',
+    label: 'remote',
+    quadrant: 'do',
+    checklist: [],
+    comments: ['first', 'remote'],
+  });
+
+  rerender(remote);
+  close(dialog);
+
+  expect(onCardUpdate).not.toHaveBeenCalled();
+});
+
+test('closing sends the edited field alone when another device changed the rest', () => {
+  const { onCardUpdate, dialog, rerender } = setup();
+  const remote = board();
+  Object.assign(remote.lanes[0].cards[0], { title: 'Remote title', label: 'remote' });
+
+  rerender(remote);
+  fireEvent.change(within(dialog).getByPlaceholderText('Description'), {
+    target: { value: 'mine' },
+  });
+  close(dialog);
+
+  expect(onCardUpdate).toHaveBeenCalledWith('laneA', 'c1', { description: 'mine' });
+});

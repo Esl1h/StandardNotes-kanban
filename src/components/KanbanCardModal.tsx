@@ -359,15 +359,18 @@ export const KanbanCardModal = ({
   onLabelColorsChange,
   onMove,
 }: KanbanCardModalProps) => {
-  const { title, description, label, due, checklist, comments } = card;
+  const { label, due } = card;
+  // The card as it was opened, which the fields below were filled from: one
+  // another device changed meanwhile is not an edit made here.
+  const [opened] = useState(card);
   const [newComment, setNewComment] = useState('');
-  const [updatedComments, setUpdatedComments] = useState(comments || []);
-  const [updatedChecklist, setUpdatedChecklist] = useState(checklist || []);
-  const [updatedTitle, setUpdatedTitle] = useState(title);
-  const [updatedDescription, setUpdatedDescription] = useState(description || '');
-  const [updatedDue, setUpdatedDue] = useState(due || '');
-  const [updatedLabel, setUpdatedLabel] = useState(label || '');
-  const [updatedQuadrant, setUpdatedQuadrant] = useState(card.quadrant ?? '');
+  const [updatedComments, setUpdatedComments] = useState(opened.comments || []);
+  const [updatedChecklist, setUpdatedChecklist] = useState(opened.checklist || []);
+  const [updatedTitle, setUpdatedTitle] = useState(opened.title);
+  const [updatedDescription, setUpdatedDescription] = useState(opened.description || '');
+  const [updatedDue, setUpdatedDue] = useState(opened.due || '');
+  const [updatedLabel, setUpdatedLabel] = useState(opened.label || '');
+  const [updatedQuadrant, setUpdatedQuadrant] = useState(opened.quadrant ?? '');
   const [newChecklistItem, setNewChecklistItem] = useState('');
   const [labelDraft, setLabelDraft] = useState('');
   const addComment = () => {
@@ -394,23 +397,23 @@ export const KanbanCardModal = ({
     const patch: Partial<KanbanCard> = {};
     // A card with no text would be unreadable on the board; an emptied
     // title keeps the previous one.
-    const finalTitle = updatedTitle.trim() || title;
-    if (finalTitle !== title) {
+    const finalTitle = updatedTitle.trim() || opened.title;
+    if (finalTitle !== opened.title) {
       patch.title = finalTitle;
     }
-    if (updatedDescription !== (description || '')) {
+    if (updatedDescription !== (opened.description || '')) {
       patch.description = updatedDescription;
     }
-    if (updatedDue !== (due || '')) {
+    if (updatedDue !== (opened.due || '')) {
       patch.due = updatedDue;
     }
-    if (finalLabel !== (label || '')) {
+    if (finalLabel !== (opened.label || '')) {
       patch.label = finalLabel;
     }
-    if (toQuadrant(updatedQuadrant) !== card.quadrant) {
+    if (toQuadrant(updatedQuadrant) !== opened.quadrant) {
       patch.quadrant = toQuadrant(updatedQuadrant);
     }
-    const oldChecklist = checklist || [];
+    const oldChecklist = opened.checklist || [];
     if (
       finalChecklist.length !== oldChecklist.length ||
       finalChecklist.some(
@@ -419,7 +422,7 @@ export const KanbanCardModal = ({
     ) {
       patch.checklist = finalChecklist;
     }
-    if (!sameList(finalComments, comments || [])) {
+    if (!sameList(finalComments, opened.comments || [])) {
       patch.comments = finalComments;
     }
     if (Object.keys(patch).length > 0) {
